@@ -39,51 +39,58 @@ Upload one or more files for settlement statements from two payment providers (f
 
 ## D: Data model
 
-type FileId {firstFile | secondFile }
+type IFileType = "firstFile" | "secondFile";
 
-type parsedLines = {
+type IFileData = {
+type: IFileType;
+ref: string;
+name: string;
+course: string;
+date: string;
+amountMinor: number; // amount in minor units (integer)
+currency: string;
+};
 
-fileId : string;
-lineId : number;
-name : string;
-courseName : string;
-date : string;
-amount : number; //integer
-currency : string; // 'EGP'
-
+type IParsedResult =
+| {
+ok: true;
+data: IFileData;
 }
+| {
+ok: false;
+lineNumber: number;
+fileName: string;
+reason: IRejectReason;
+};
 
-type rejectedReason = "MISSING_FIELDS" | "INVALID_AMOUNT" | "INVALID_DATE"
-| "UNSUPPORTED_CURRENCY" | "UNSUPPORTED_REFUND" | "DUPLICATE"
+type IRejectReason =
+| "MISSING_FIELDS"
+| "INVALID_AMOUNT"
+| "INVALID_DATE"
+| "UNSUPPORTED_CURRENCY"
+| "UNSUPPORTED_REFUND"
+| "DUPLICATE";
 
-type parseResult = { ok : true ; value : parsedLines[] } | { ok : false ; line : lineId ; reason :rejectedReason }
-
-type summaryReport = {
-
-numberOfFiles : number;
-filesName : string[];
-numsAcceptedLines : number;
-numsRejectedLines : number;
-total : number // integer
-
-accepted : parsedLines[]
-rejected : Extract<ParseResult, { ok: false }>[] ;
-
+interface IReportSummary {
+acceptedLines: IFileData[];
+totals: Record<string, number>;
+files: { name: string; provider: IFileType | null }[];
+rejectedLines: Extract<IParsedResult, { ok: false }>[];
 }
 
 ## I: Interface
 
 #### UI
 
-ProcessReports(files: {name:string ; text:string}[] ) : ReportSummary
+processReports(files: {name:string ; text:string}[] ) : IReportSummary
 
 #### Inside Core:
 
 ```
 interface ReportParser {
-  readonly appId: AppId;
+  readonly type : IFileType;
   canParse(firstLine: string): boolean; // validation
-  parse(text: string, fileName: string): ParseResult[];
+  parse(text: string, fileName: string): IParsedResult[];
 }
 ```
 

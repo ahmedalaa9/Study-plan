@@ -21,9 +21,14 @@ Instructors receive settlement statements from two payment providers (firstProvi
 ## 3- Functional Requirements
 
 - FR-1 The user shall able to upload one or more files .txt at once using file picker.
-- FR-2 The system shall reject any file that is not .txt with the warning message
+- FR-2 The system shall reject any file that is not .txt with the warning message ("MISSING_FIELDS"
+  | "INVALID_AMOUNT"
+  | "INVALID_DATE"
+  | "UNSUPPORTED_CURRENCY"
+  | "UNSUPPORTED_REFUND"
+  | "DUPLICATE")
 - FR-3 The system shall detect the provider from the file's first line.
-- FR-4 The system shall display the net total per currency
+- FR-4 The system shall display the total per currency
 - FR-5 The system shall list every accepted lines with its ID ,Name , CourseName , Date ,amount and currency
 - FR-6 The system shall display list every rejected lines with its file name, line
   number, and a human-readable reason.
@@ -33,18 +38,18 @@ Instructors receive settlement statements from two payment providers (firstProvi
 
 - NFR-1 (precision) : Net amounts and totals shall be exact to the smallest unit of
   each currency
-- NFR-2 (duplicates) : An order with the same ID from the same file shall be counted once, The first occurrence is accepted; each later one is rejected with reason "Duplicate order", In across files shall follow the (OQ-2)
+- NFR-2 (duplicates) : A line with the same ID from the same file shall be counted once, The first occurrence is accepted; each later one is rejected with reason "Duplicate line", In across files shall follow the (OQ-2)
 - NFR-3 (performance ) : A 1,000-line report shall be processed and its totals visible in <
   1 s; a 50,000-line report shall not block the main thread for
   more than 200 ms in total. Measured in Chrome DevTools with
   4x CPU slowdown and Fast 4G, median of 5 runs. (using AI)
 - NFR-4 (supported devices) : Latest 2 versions of Chrome, Edge, Firefox, and Safari; usable
   down to 360 px width with no horizontal page scroll.
-- NFR-5 (Scalabilty) : Adding a third delivery app shall require only a new parser
+- NFR-5 (Scalabilty) : Adding a third provider shall require only a new parser
   module and one line in the factory registry, with zero changes
   to UI components.
-- NFR-6 (RTL) : The UI is Arabic and right-to-left. Order IDs, amounts, and
-  dates stay readable left-to-right inside RTL text (e.g. FG-1001,-25.50 never flip).
+- NFR-6 (RTL) : The UI is Arabic and right-to-left. line IDs, amounts, and
+  dates stay readable left-to-right inside RTL text (e.g. FF-1001,-25.50 never flip).
 - NFR-7 (accessibility ) :
 
 ## 5- Open Questions
