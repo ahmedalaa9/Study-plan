@@ -1,0 +1,23 @@
+firstFile
+ref;name;course;date;amount;currency
+FF-001;omar hassan;typescript;2026-11-05;425,75;EGP
+FF-002;sara ahmed;nextjs;2026-10-18;1200,00;EGP
+FF-003;youssef ali;react;2026-09-12;680,50;EGP
+FF-004;mariam khaled;javascript;2026-08-23;299,99;EGP
+FF-004;mahmoud samir;nodejs;2026-11-14;950,25;EGP
+FF-006;nour ibrahim;html-css;2026-07-09;175,00;EGP
+FF-007;mostafa adel;react;2026-10-30;830,90;EdGP
+FF-008;hana mohamed;typescript;2026-06-17;560,40;EGP
+FF-009;karim said;nextjs;2026-1s1-21;1450,80;EGP
+FF-010;salma tarek;nodejs;2026-09-04;7s20,65;EGP
+FF-011;rana fathy;react;2026-11-20;-150,00;EGP
+FF-012;ahmed nabil;typescript;2026-11-22
+FF-013;layla samy;nextjs;2026-11-23;1,250;KWD
+FF-014;tamer fouad;react;2026-11-24;12,345;EGP
+FF-015;dina zaki;nodejs;2026-02-30;300,00;EGP
+FF-016;hesham reda;javascript;2026-11-25;250.50;EGP
+FF-017;mai adel;react;2026-11-26;80;EGP
+ FF-018 ; aya hany ; typescript ; 2026-11-27 ; 99,90 ; EGP 
+FF-019;khaled omar;nextjs;2026-11-28;500,00;EGP;extra
+FF-020;;react;2026-11-29;120,00;EGP
+FF-021;samir adel;react;2026-11-30;0,00;EGP

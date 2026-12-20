@@ -20,8 +20,8 @@ Upload one or more files for settlement statements from two payment providers (f
 │   validation(filesType)                                       │
 │           ↓                                                   │
 │   ParserFactory.forText(text)                                 │
-│         │__ firstFile (implement ReportParser)                │
-│         │__ secondFile (implement ReportParser)               │
+│         │__ firstFile (implement IReportParser)                │
+│         │__ secondFile (implement IReportParser)               │
 │   parser.parse(text)   →   parseResult                        │
 │                                                               │
 │  dedupe(results)                                              │
@@ -87,14 +87,14 @@ processReports(files: {name:string ; text:string}[] ) : IReportSummary
 #### Inside Core:
 
 ```
-interface ReportParser {
+interface IReportParser {
   readonly type : IFileType;
   canParse(firstLine: string): boolean; // validation
   parse(text: string, fileName: string): IParsedResult[];
 }
 ```
 
-ParserFactory.forText(text: string): ReportParser | null
+ParserFactory.forText(text: string): IReportParser | null
 
 ## O: Optimizations
 

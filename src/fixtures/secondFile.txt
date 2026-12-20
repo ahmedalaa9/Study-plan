@@ -1,0 +1,23 @@
+secondFile
+ref|name|course|date amount|currency
+SF-001|waleed mahmoud|marketing|2026110300015650|EGP
+SF-001|omar hassan|typescript|2026110500042575|EGP
+SF-002|sara ahmed|nextjs|2026101800120000|EGP
+SF-003|youssef ali|react|2026091200068050|EGP
+SF-004|mariam khaled|javascript|2026082300029999|EGP
+SF-005|mahmoud samir|nodejs|2026111400095025|EGP
+SF-006|nour ibrahim|marketing|2026070900017500|EGP
+SF-007|mostafa adel|react|2026103000083s090|EGsP
+SF-008|hana mohamed|typescript|2026061700056040|EGP
+SF-009|karim said|nextjs|2026112100145080|EGP
+SF-010|salma tarek|nodejs|20260904|EGP
+SF-018|hany mohamed|typescript|2026061700056040
+SF-019|karima said|nextjs|20261121-00145080|EGP
+SF-011|rana fathy|react|2026112000001250|KWD
+SF-012|layla samy|nextjs|2026133200010000|EGP
+SF-013|dina zaki|nodejs|2026023000030000|EGP
+SF-014|tamer fouad|react|202611|EGP
+SF-015|hesham reda|javascript|2026112500025050|EGP|extra
+SF-016||react|2026112600008000|EGP
+ SF-017 | aya hany | typescript | 2026112700009990 | EGP 
+SF-020|samir adel|react|2026113000000000|EGP
