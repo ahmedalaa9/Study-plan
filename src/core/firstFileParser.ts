@@ -1,29 +1,12 @@
 import type { IParsedResult } from "./model";
 import type { IReportParser } from "./reportParser";
-import { isValidDate } from "./isValidDate.ts";
+import { isInvalidDate } from "./isValidDate.ts";
+import { rejectedLine } from "./parserHelpers.ts";
 import { parseAmountToMinor } from "./convertMoney.ts";
+import { CURRENCY_DIGITS } from "./currencies.ts";
 
 const VALID_HEADERS = ["first_file", "first file", "firstfile"];
 const EXPECTED_COLUMNS = "ref;name;course;date;amount;currency";
-
-const CURRENCY_DIGITS = new Map<string, number>([
-  ["EGP", 2],
-  ["KWD", 3],
-]);
-
-// const text = [
-//   "firstFile",
-//   "ref;name;course;date;amount;currency",
-//   "FF-001;omar hassan;typescript;2026-11-05;425,75;EGP",
-
-//   "FF-001;omar hassan;typescript;2026-11-05;425,75;",
-//   "FF-001;omar hassan;typescript;2026-11-05;425,75",
-//   "  FF-001 ; omar ; typescript ; 2026-1105 ; 425,75 ; EGP  ",
-//   "  FF-001 ; omar ; typescript ; 2026-11-04 ; 425,750 ; EGP  ",
-//   "  FF-001 ; omar ; typescript ; 2026-11-12 ; 4,75 ; KWD  ",
-//   "  FF-001 ; omar ; typescript ; 2026-11-22 ; 425,75 ; toString      ",
-//   "  FF-001 ; omar ; typescript ; 2026-11-05 ; -425,75 ; EGP  ",
-// ].join("\r\n");
 
 export const firstFileParser: IReportParser = {
   type: "firstFile",
@@ -64,25 +47,15 @@ export const firstFileParser: IReportParser = {
       ] = fields;
 
       if (fields.length !== 6 || fields.some((field) => field === "")) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "MISSING_FIELDS",
-        });
+        results.push(rejectedLine(lineNumber, fileName, "MISSING_FIELDS"));
+
         continue;
       }
       // check Date format and validity
-      const correctDateFormat = /^\d{4}-\d{2}-\d{2}$/;
-      const [year = 0, month = 0, day = 0] = date.split("-").map(Number);
 
-      if (!correctDateFormat.test(date) || !isValidDate(year, month, day)) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "INVALID_DATE",
-        });
+      if (isInvalidDate(date)) {
+        results.push(rejectedLine(lineNumber, fileName, "INVALID_DATE"));
+
         continue;
       }
 
@@ -91,44 +64,30 @@ export const firstFileParser: IReportParser = {
       const fractionDigits = CURRENCY_DIGITS.get(currency);
 
       if (fractionDigits === undefined) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "UNSUPPORTED_CURRENCY",
-        });
+        results.push(
+          rejectedLine(lineNumber, fileName, "UNSUPPORTED_CURRENCY"),
+        );
+
         continue;
       }
 
       if (amount.startsWith("-")) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "UNSUPPORTED_REFUND",
-        });
+        results.push(rejectedLine(lineNumber, fileName, "UNSUPPORTED_REFUND"));
+
         continue;
       }
 
       const amountMinor = parseAmountToMinor(amount, fractionDigits);
 
       if (amountMinor === null) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "INVALID_AMOUNT",
-        });
+        results.push(rejectedLine(lineNumber, fileName, "INVALID_AMOUNT"));
+
         continue;
       }
       // check for duplicate ref with just correct line
       if (uniqueRefs.has(ref)) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "DUPLICATE",
-        });
+        results.push(rejectedLine(lineNumber, fileName, "DUPLICATE"));
+
         continue;
       }
       uniqueRefs.add(ref);
@@ -150,5 +109,3 @@ export const firstFileParser: IReportParser = {
     return results;
   },
 };
-
-// firstFileParser.parse(text, "firstFile.txt");

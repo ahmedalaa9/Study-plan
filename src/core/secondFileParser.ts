@@ -1,26 +1,11 @@
 import type { IParsedResult } from "./model";
 import type { IReportParser } from "./reportParser";
-import { isValidDate } from "./isValidDate.ts";
-import { parseAmountToMinor } from "./convertMoney.ts";
+import { isInvalidDate } from "./isValidDate.ts";
+import { rejectedLine } from "./parserHelpers.ts";
+import { CURRENCY_DIGITS } from "./currencies.ts";
 
 const VALID_HEADERS = ["second_file", "second file", "secondfile"];
 const EXPECTED_COLUMNS = "ref|name|course|dateamount|currency";
-
-const CURRENCY_DIGITS = new Map<string, number>([
-  ["EGP", 2],
-  ["KWD", 3],
-]);
-
-const text = [
-  "secondFile",
-  "ref|name|course|dateamount|currency",
-  "SF-001|waleed mahmoud|marketing|2026110300015650|EGP",
-  "SF-001|omar hassan|typescript|2026110500042575|EGP",
-  "SF-002|sara ahmed|nextjs|2026101800120000|EGP",
-  "SF-003|youssef ali|react|2026091200068050|EGP",
-  "SF-004|mariam khaled|javascript|2026082300029999|EGP",
-  "SF-005|mahmoud samir|nodejs|2026111400095025|EGP",
-].join("\r\n");
 
 export const secondFileParser: IReportParser = {
   type: "secondFile",
@@ -61,22 +46,14 @@ export const secondFileParser: IReportParser = {
       ] = fields;
 
       if (fields.length !== 5 || fields.some((field) => field === "")) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "MISSING_FIELDS",
-        });
+        results.push(rejectedLine(lineNumber, fileName, "MISSING_FIELDS"));
+
         continue;
       }
 
       if (dateAndAmount.length <= 8) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "INVALID_DATE",
-        });
+        results.push(rejectedLine(lineNumber, fileName, "INVALID_DATE"));
+
         continue;
       }
 
@@ -84,16 +61,10 @@ export const secondFileParser: IReportParser = {
       const amountMinor = dateAndAmount.slice(8);
 
       // check Date format and validity
-      const correctDateFormat = /^\d{4}-\d{2}-\d{2}$/;
-      const [year = 0, month = 0, day = 0] = date.split("-").map(Number);
 
-      if (!correctDateFormat.test(date) || !isValidDate(year, month, day)) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "INVALID_DATE",
-        });
+      if (isInvalidDate(date)) {
+        results.push(rejectedLine(lineNumber, fileName, "INVALID_DATE"));
+
         continue;
       }
 
@@ -103,55 +74,28 @@ export const secondFileParser: IReportParser = {
       const onlyDigits = /^\d+$/;
 
       if (fractionDigits === undefined) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "UNSUPPORTED_CURRENCY",
-        });
+        results.push(
+          rejectedLine(lineNumber, fileName, "UNSUPPORTED_CURRENCY"),
+        );
         continue;
       }
 
       if (amountMinor.startsWith("-")) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "UNSUPPORTED_REFUND",
-        });
+        results.push(rejectedLine(lineNumber, fileName, "UNSUPPORTED_REFUND"));
+
         continue;
       }
 
       if (!onlyDigits.test(amountMinor)) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "INVALID_AMOUNT",
-        });
+        results.push(rejectedLine(lineNumber, fileName, "INVALID_AMOUNT"));
+
         continue;
       }
 
-      // if (amountMinor === null) {
-      //   results.push({
-      //     ok: false,
-      //     lineNumber,
-      //     fileName,
-      //     reason: "INVALID_AMOUNT",
-      //   });
-      //   continue;
-      // }
-
-      // console.log("fields", fields);
-
       // check for duplicate ref with just correct line
       if (uniqueRefs.has(ref)) {
-        results.push({
-          ok: false,
-          lineNumber,
-          fileName,
-          reason: "DUPLICATE",
-        });
+        results.push(rejectedLine(lineNumber, fileName, "DUPLICATE"));
+
         continue;
       }
       uniqueRefs.add(ref);
@@ -169,9 +113,7 @@ export const secondFileParser: IReportParser = {
         },
       });
     }
-    console.log(`parsed ${results.length} lines from ${fileName}`, results);
 
     return results;
   },
 };
-secondFileParser.parse(text, "secondFile.txt");
