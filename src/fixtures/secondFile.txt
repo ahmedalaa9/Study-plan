@@ -1,5 +1,5 @@
 secondFile
-ref|name|course|date amount|currency
+ref|name|course|dateamount|currency
 SF-001|waleed mahmoud|marketing|2026110300015650|EGP
 SF-001|omar hassan|typescript|2026110500042575|EGP
 SF-002|sara ahmed|nextjs|2026101800120000|EGP

@@ -11,19 +11,19 @@ const CURRENCY_DIGITS = new Map<string, number>([
   ["KWD", 3],
 ]);
 
-const text = [
-  "firstFile",
-  "ref;name;course;date;amount;currency",
-  "FF-001;omar hassan;typescript;2026-11-05;425,75;EGP",
+// const text = [
+//   "firstFile",
+//   "ref;name;course;date;amount;currency",
+//   "FF-001;omar hassan;typescript;2026-11-05;425,75;EGP",
 
-  "FF-001;omar hassan;typescript;2026-11-05;425,75;",
-  "FF-001;omar hassan;typescript;2026-11-05;425,75",
-  "  FF-001 ; omar ; typescript ; 2026-1105 ; 425,75 ; EGP  ",
-  "  FF-001 ; omar ; typescript ; 2026-11-04 ; 425,750 ; EGP  ",
-  "  FF-001 ; omar ; typescript ; 2026-11-12 ; 4,75 ; KWD  ",
-  "  FF-001 ; omar ; typescript ; 2026-11-22 ; 425,75 ; toString      ",
-  "  FF-001 ; omar ; typescript ; 2026-11-05 ; -425,75 ; EGP  ",
-].join("\r\n");
+//   "FF-001;omar hassan;typescript;2026-11-05;425,75;",
+//   "FF-001;omar hassan;typescript;2026-11-05;425,75",
+//   "  FF-001 ; omar ; typescript ; 2026-1105 ; 425,75 ; EGP  ",
+//   "  FF-001 ; omar ; typescript ; 2026-11-04 ; 425,750 ; EGP  ",
+//   "  FF-001 ; omar ; typescript ; 2026-11-12 ; 4,75 ; KWD  ",
+//   "  FF-001 ; omar ; typescript ; 2026-11-22 ; 425,75 ; toString      ",
+//   "  FF-001 ; omar ; typescript ; 2026-11-05 ; -425,75 ; EGP  ",
+// ].join("\r\n");
 
 export const firstFileParser: IReportParser = {
   type: "firstFile",
@@ -147,9 +147,8 @@ export const firstFileParser: IReportParser = {
       });
     }
 
-    console.log(`parsed ${results.length} lines from ${fileName}`, results);
     return results;
   },
 };
 
-firstFileParser.parse(text, "firstFile.txt");
+// firstFileParser.parse(text, "firstFile.txt");
