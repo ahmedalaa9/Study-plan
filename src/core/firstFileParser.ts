@@ -1,9 +1,9 @@
 import type { IParsedResult } from "./model";
 import type { IReportParser } from "./reportParser";
-import { isInvalidDate } from "./isValidDate.ts";
-import { rejectedLine } from "./parserHelpers.ts";
-import { parseAmountToMinor } from "./convertMoney.ts";
-import { CURRENCY_DIGITS } from "./currencies.ts";
+import { isInvalidDate } from "./isValidDate";
+import { rejectedLine } from "./parserHelpers";
+import { parseAmountToMinor } from "./convertMoney";
+import { CURRENCY_DIGITS } from "./currencies";
 
 const VALID_HEADERS = ["first_file", "first file", "firstfile"];
 const EXPECTED_COLUMNS = "ref;name;course;date;amount;currency";

@@ -11,6 +11,5 @@ export const getParser = (text: string): IReportParser | null => {
   if (firstNonEmptyLine === undefined) return null;
 
   const found = PARSERS.find((parser) => parser.canParse(firstNonEmptyLine));
-
   return found ?? null;
 };

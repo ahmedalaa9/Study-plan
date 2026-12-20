@@ -1,8 +1,8 @@
 import type { IParsedResult } from "./model";
 import type { IReportParser } from "./reportParser";
-import { isInvalidDate } from "./isValidDate.ts";
-import { rejectedLine } from "./parserHelpers.ts";
-import { CURRENCY_DIGITS } from "./currencies.ts";
+import { isInvalidDate } from "./isValidDate";
+import { rejectedLine } from "./parserHelpers";
+import { CURRENCY_DIGITS } from "./currencies";
 
 const VALID_HEADERS = ["second_file", "second file", "secondfile"];
 const EXPECTED_COLUMNS = "ref|name|course|dateamount|currency";
