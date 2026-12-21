@@ -36,3 +36,7 @@ export interface IReportSummary {
   files: { name: string; provider: IFileType | null }[];
   rejectedLines: Extract<IParsedResult, { ok: false }>[];
 }
+export interface IFilesPayload {
+  name: string;
+  text: string;
+}

@@ -516,6 +516,103 @@ describe("firstFileParser", () => {
           expect(results[0]).toMatchObject({ ok: true });
         });
       });
+
+      describe("shared set of refs (a ref seen in an earlier file)", () => {
+        const FILE_A = "a.txt";
+        const FILE_B = "b.txt";
+        const fileText = (...dataLines: string[]) =>
+          [HEADER, ...dataLines].join("\r\n");
+
+        it("rejects, with its own file name and line number, a ref the set already holds", () => {
+          const seen = new Set<string>();
+          const text = fileText(lineWithRef("FF-001"));
+
+          const first = firstFileParser.parse(text, FILE_A, seen);
+          const second = firstFileParser.parse(text, FILE_B, seen);
+
+          expect(first[0]).toMatchObject({ ok: true });
+          expect(second).toEqual([
+            { ok: false, lineNumber: 3, fileName: FILE_B, reason: "DUPLICATE" },
+          ]);
+        });
+
+        it("fills the set with every accepted ref", () => {
+          const seen = new Set<string>();
+          firstFileParser.parse(
+            fileText(lineWithRef("FF-001"), lineWithRef("FF-002")),
+            FILE_A,
+            seen,
+          );
+          expect([...seen].sort()).toEqual(["FF-001", "FF-002"]);
+        });
+
+        it("does not put rejected lines' refs into the set", () => {
+          const seen = new Set<string>();
+          firstFileParser.parse(
+            fileText(
+              "FF-001;;typescript;2026-11-05;425,75;EGP", // MISSING_FIELDS
+              "FF-002;omar;typescript;2026-02-30;425,75;EGP", // INVALID_DATE
+              lineWithRef("FF-003"), // accepted
+            ),
+            FILE_A,
+            seen,
+          );
+          expect([...seen]).toEqual(["FF-003"]);
+        });
+
+        it("accepts a new ref in the second file and keeps counting duplicates there", () => {
+          const seen = new Set<string>();
+          firstFileParser.parse(fileText(lineWithRef("FF-001")), FILE_A, seen);
+          const second = firstFileParser.parse(
+            fileText(
+              lineWithRef("FF-001"), // duplicate of file A
+              lineWithRef("FF-002"), // new
+              lineWithRef("FF-002"), // duplicate inside file B
+            ),
+            FILE_B,
+            seen,
+          );
+          expect(second.map((r) => (r.ok ? "ok" : r.reason))).toEqual([
+            "DUPLICATE",
+            "ok",
+            "DUPLICATE",
+          ]);
+        });
+
+        it("the whole second copy of the same file is rejected, so totals are not doubled", () => {
+          const seen = new Set<string>();
+          const text = fileText(
+            lineWithRef("FF-001"),
+            lineWithRef("FF-002"),
+            lineWithRef("FF-003"),
+          );
+          firstFileParser.parse(text, FILE_A, seen);
+          const copy = firstFileParser.parse(text, FILE_B, seen);
+          expect(copy.every((r) => !r.ok && r.reason === "DUPLICATE")).toBe(true);
+        });
+
+        it("the real fixture uploaded twice: second copy accepts nothing new", () => {
+          const seen = new Set<string>();
+          const first = firstFileParser.parse(firstFileText, "one.txt", seen);
+          const copy = firstFileParser.parse(firstFileText, "two.txt", seen);
+          expect(first.filter((r) => r.ok)).toHaveLength(9);
+          expect(copy.filter((r) => r.ok)).toHaveLength(0);
+          expect(copy).toHaveLength(21);
+        });
+
+        it("without a set, every call starts from an empty one (old behaviour)", () => {
+          const text = fileText(lineWithRef("FF-001"));
+          expect(firstFileParser.parse(text, FILE_A)[0]).toMatchObject({ ok: true });
+          expect(firstFileParser.parse(text, FILE_B)[0]).toMatchObject({ ok: true });
+        });
+
+        it("two different sets are independent of each other", () => {
+          const text = fileText(lineWithRef("FF-001"));
+          firstFileParser.parse(text, FILE_A, new Set<string>());
+          const result = firstFileParser.parse(text, FILE_B, new Set<string>());
+          expect(result[0]).toMatchObject({ ok: true });
+        });
+      });
     });
 
     describe("full firstFile.txt fixture", () => {

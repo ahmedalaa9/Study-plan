@@ -16,11 +16,11 @@ export const firstFileParser: IReportParser = {
     return VALID_HEADERS.includes(header);
   },
 
-  parse: (text, fileName) => {
+  parse: (text, fileName, uniqueRefs) => {
     const results: IParsedResult[] = [];
     const lines = text.split(/\r?\n/);
 
-    const uniqueRefs = new Set<string>();
+    uniqueRefs = uniqueRefs ?? new Set<string>();
 
     for (const [i, line] of lines.entries()) {
       if (i === 0 && firstFileParser.canParse(line)) {

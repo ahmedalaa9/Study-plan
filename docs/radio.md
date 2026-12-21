@@ -90,7 +90,7 @@ processReports(files: {name:string ; text:string}[] ) : IReportSummary
 interface IReportParser {
   readonly type : IFileType;
   canParse(firstLine: string): boolean; // validation
-  parse(text: string, fileName: string): IParsedResult[];
+  parse(text: string, fileName: string, uniqueRefs?): IParsedResult[];
 }
 ```
 

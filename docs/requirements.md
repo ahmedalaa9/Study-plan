@@ -62,3 +62,7 @@ Instructors receive settlement statements from two payment providers (firstProvi
   Display an error message indicating that duplicate data has been detected.
   Silently ignore the duplicate file and process only one.
   Reject both files.
+
+## Decision: duplicates are detected per line (by ref), across all uploaded files. File name and type are not used, because the same name can be a different statement, and a renamed copy would slip through. A file-level "already uploaded" message may be added later as a UX improvement; line-level detection stays as the safety net.
+
+## Decision: totals are shown per currency. No conversion (out of scope), because a rate source and date are not defined and minor units of different currencies must never be added.

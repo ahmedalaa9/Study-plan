@@ -7,5 +7,9 @@ import type { IFileType, IParsedResult } from "./model";
 export interface IReportParser {
   readonly type: IFileType;
   canParse: (firstLine: string) => boolean;
-  parse: (text: string, fileName: string) => IParsedResult[];
+  parse: (
+    text: string,
+    fileName: string,
+    uniqueRefs?: Set<string>,
+  ) => IParsedResult[];
 }

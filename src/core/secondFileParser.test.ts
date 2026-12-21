@@ -319,6 +319,98 @@ describe("secondFileParser", () => {
         const [result] = parseLines(line("2026110500000100", "EGP", "SF-777"));
         expect(result).toMatchObject({ ok: true });
       });
+
+      describe("shared set of refs (a ref seen in an earlier file)", () => {
+        const FILE_A = "a.txt";
+        const FILE_B = "b.txt";
+        const fileText = (...dataLines: string[]) =>
+          [HEADER, ...dataLines].join("\r\n");
+
+        it("rejects, with its own file name and line number, a ref the set already holds", () => {
+          const seen = new Set<string>();
+          const text = fileText(line("2026110500000100", "EGP", "SF-001"));
+
+          const first = secondFileParser.parse(text, FILE_A, seen);
+          const second = secondFileParser.parse(text, FILE_B, seen);
+
+          expect(first[0]).toMatchObject({ ok: true });
+          expect(second).toEqual([
+            { ok: false, lineNumber: 3, fileName: FILE_B, reason: "DUPLICATE" },
+          ]);
+        });
+
+        it("fills the set with every accepted ref", () => {
+          const seen = new Set<string>();
+          secondFileParser.parse(
+            fileText(
+              line("2026110500000100", "EGP", "SF-001"),
+              line("2026110500000100", "EGP", "SF-002"),
+            ),
+            FILE_A,
+            seen,
+          );
+          expect([...seen].sort()).toEqual(["SF-001", "SF-002"]);
+        });
+
+        it("does not put rejected lines' refs into the set", () => {
+          const seen = new Set<string>();
+          secondFileParser.parse(
+            fileText(
+              "SF-001||b|2026110500000100|EGP", //          MISSING_FIELDS
+              "SF-002|a|b|2026023000000100|EGP", //         INVALID_DATE
+              line("2026110500000100", "EGP", "SF-003"), // accepted
+            ),
+            FILE_A,
+            seen,
+          );
+          expect([...seen]).toEqual(["SF-003"]);
+        });
+
+        it("accepts a new ref in the second file and keeps counting duplicates there", () => {
+          const seen = new Set<string>();
+          secondFileParser.parse(
+            fileText(line("2026110500000100", "EGP", "SF-001")),
+            FILE_A,
+            seen,
+          );
+          const second = secondFileParser.parse(
+            fileText(
+              line("2026110500000100", "EGP", "SF-001"), // duplicate of file A
+              line("2026110500000100", "EGP", "SF-002"), // new
+              line("2026110500000100", "EGP", "SF-002"), // duplicate inside file B
+            ),
+            FILE_B,
+            seen,
+          );
+          expect(second.map((r) => (r.ok ? "ok" : r.reason))).toEqual([
+            "DUPLICATE",
+            "ok",
+            "DUPLICATE",
+          ]);
+        });
+
+        it("the real fixture uploaded twice: second copy accepts nothing new", () => {
+          const seen = new Set<string>();
+          const first = secondFileParser.parse(secondFileText, "one.txt", seen);
+          const copy = secondFileParser.parse(secondFileText, "two.txt", seen);
+          expect(first.filter((r) => r.ok)).toHaveLength(11);
+          expect(copy.filter((r) => r.ok)).toHaveLength(0);
+          expect(copy).toHaveLength(21);
+        });
+
+        it("without a set, every call starts from an empty one (old behaviour)", () => {
+          const text = fileText(line("2026110500000100", "EGP", "SF-001"));
+          expect(secondFileParser.parse(text, FILE_A)[0]).toMatchObject({ ok: true });
+          expect(secondFileParser.parse(text, FILE_B)[0]).toMatchObject({ ok: true });
+        });
+
+        it("two different sets are independent of each other", () => {
+          const text = fileText(line("2026110500000100", "EGP", "SF-001"));
+          secondFileParser.parse(text, FILE_A, new Set<string>());
+          const result = secondFileParser.parse(text, FILE_B, new Set<string>());
+          expect(result[0]).toMatchObject({ ok: true });
+        });
+      });
     });
 
     describe("mixed file", () => {
