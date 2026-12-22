@@ -1,22 +1,13 @@
-import styles from './Table.module.css'
-
-/** One accepted line, already formatted for display. */
-export type AcceptedRow = {
-  id: string
-  name: string
-  courseName: string
-  date: string
-  amount: string
-  currency: string
-}
+import type { AcceptedRow } from "../../format/modelFormat";
+import styles from "./Table.module.css";
 
 type Props = {
-  rows: AcceptedRow[]
-}
+  rows: AcceptedRow[];
+};
 
 export function AcceptedLinesTable({ rows }: Props) {
   if (rows.length === 0) {
-    return <p className={styles.empty}>No accepted lines</p>
+    return <p className={styles.empty}>No accepted lines</p>;
   }
 
   return (
@@ -32,7 +23,6 @@ export function AcceptedLinesTable({ rows }: Props) {
             <th scope="col" className={styles.numeric}>
               Amount
             </th>
-            <th scope="col">Currency</th>
           </tr>
         </thead>
         <tbody>
@@ -49,11 +39,10 @@ export function AcceptedLinesTable({ rows }: Props) {
               <td className={styles.numeric}>
                 <bdi>{row.amount}</bdi>
               </td>
-              <td>{row.currency}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-  )
+  );
 }

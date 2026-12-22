@@ -1,22 +1,21 @@
-import { useId } from 'react'
-import styles from './PayoutSummary.module.css'
-
-type SummaryFile = {
-  name: string
-  /** Display label, e.g. "AlphaPay" or "Unsupported format". */
-  providerLabel: string
-}
+import { useId } from "react";
+import styles from "./PayoutSummary.module.css";
+import type { SummaryFile, TotalRow } from "../../format/modelFormat";
 
 type Props = {
-  files: SummaryFile[]
-  acceptedCount: number
-  rejectedCount: number
-  /** Ready-to-display totals, one per currency, e.g. ["EGP 1,356.50", "KWD 1.250"]. */
-  totals: string[]
-}
+  files: SummaryFile[];
+  acceptedCount: number;
+  rejectedCount: number;
+  totals: TotalRow[];
+};
 
-export function PayoutSummary({ files, acceptedCount, rejectedCount, totals }: Props) {
-  const titleId = useId()
+export function PayoutSummary({
+  files,
+  acceptedCount,
+  rejectedCount,
+  totals,
+}: Props) {
+  const titleId = useId();
 
   return (
     <section className={styles.summary} aria-labelledby={titleId}>
@@ -62,8 +61,8 @@ export function PayoutSummary({ files, acceptedCount, rejectedCount, totals }: P
           ) : (
             <ul className={styles.list}>
               {totals.map((total) => (
-                <li key={total} className={styles.total}>
-                  <bdi>{total}</bdi>
+                <li key={total.currency} className={styles.total}>
+                  <bdi>{total.text}</bdi>
                 </li>
               ))}
             </ul>
@@ -71,5 +70,5 @@ export function PayoutSummary({ files, acceptedCount, rejectedCount, totals }: P
         </div>
       </div>
     </section>
-  )
+  );
 }

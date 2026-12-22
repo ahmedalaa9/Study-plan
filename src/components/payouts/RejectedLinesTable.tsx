@@ -1,19 +1,13 @@
-import styles from './Table.module.css'
-
-/** One rejected line, already formatted for display. */
-export type RejectedRow = {
-  fileName: string
-  lineNumber: string
-  reason: string
-}
+import type { RejectedRow } from "../../format/modelFormat";
+import styles from "./Table.module.css";
 
 type Props = {
-  rows: RejectedRow[]
-}
+  rows: RejectedRow[];
+};
 
 export function RejectedLinesTable({ rows }: Props) {
   if (rows.length === 0) {
-    return <p className={styles.empty}>No rejected lines</p>
+    return <p className={styles.empty}>No rejected lines</p>;
   }
 
   return (
@@ -44,5 +38,5 @@ export function RejectedLinesTable({ rows }: Props) {
         </tbody>
       </table>
     </div>
-  )
+  );
 }

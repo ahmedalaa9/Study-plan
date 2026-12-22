@@ -1,8 +1,5 @@
+import { PARSERS } from "./parsersFiles";
 import type { IReportParser } from "./reportParser";
-import { firstFileParser } from "./firstFileParser";
-import { secondFileParser } from "./secondFileParser";
-
-const PARSERS: readonly IReportParser[] = [firstFileParser, secondFileParser];
 
 export const getParser = (text: string): IReportParser | null => {
   const lines = text.split(/\r?\n/);
