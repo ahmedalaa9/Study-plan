@@ -44,6 +44,13 @@ export const secondFileParser: IReportParser = {
         currency = "",
       ] = fields;
 
+      // check for duplicate ref with just correct line
+      if (uniqueRefs.has(ref)) {
+        results.push(rejectedLine(lineNumber, fileName, "DUPLICATE"));
+
+        continue;
+      }
+
       if (fields.length !== 5 || fields.some((field) => field === "")) {
         results.push(rejectedLine(lineNumber, fileName, "MISSING_FIELDS"));
 
@@ -91,12 +98,6 @@ export const secondFileParser: IReportParser = {
         continue;
       }
 
-      // check for duplicate ref with just correct line
-      if (uniqueRefs.has(ref)) {
-        results.push(rejectedLine(lineNumber, fileName, "DUPLICATE"));
-
-        continue;
-      }
       uniqueRefs.add(ref);
 
       results.push({

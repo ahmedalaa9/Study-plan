@@ -4,18 +4,36 @@ import { PayoutSummary } from "./components/payouts/PayoutSummary";
 import { RejectedLinesTable } from "./components/payouts/RejectedLinesTable";
 import { ResultTabs } from "./components/payouts/ResultTabs";
 import { StatementUploader } from "./components/payouts/StatementUploader";
-import {
-  sampleAccepted,
-  sampleFiles,
-  sampleRejected,
-  sampleTotals,
-} from "./preview/sample-props";
+import { processReports } from "./core/processReports";
+import type { IViewModel } from "./format/modelFormat";
+import { toViewModel } from "./format/toViewModel";
+import { readFiles, skippedMessage } from "./upload/readFiles";
 import styles from "./App.module.css";
 
-// PREVIEW PAGE: wires the presentational components to hard-coded sample props.
-// The real flow (read files → parse → totals → format) is not implemented yet.
+const READ_ERROR_MESSAGE = "Could not read the selected files. Please try again.";
+
 export default function App() {
   const [dir, setDir] = useState<"ltr" | "rtl">("ltr");
+  // `null` until the first valid upload. Each upload replaces the previous report.
+  const [viewModel, setViewModel] = useState<IViewModel | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | undefined>();
+  const [isReading, setIsReading] = useState(false);
+
+  async function handleFilesSelected(files: File[]) {
+    setIsReading(true);
+    try {
+      const { payloads, skippedNames } = await readFiles(files);
+      setErrorMessage(skippedMessage(skippedNames));
+      // Only .txt files were skipped: keep showing the previous report, if any.
+      if (payloads.length > 0) {
+        setViewModel(toViewModel(processReports(payloads)));
+      }
+    } catch {
+      setErrorMessage(READ_ERROR_MESSAGE);
+    } finally {
+      setIsReading(false);
+    }
+  }
 
   return (
     <div dir={dir} className={styles.page}>
@@ -31,21 +49,29 @@ export default function App() {
       </header>
 
       <main className={styles.main}>
-        <StatementUploader onFilesSelected={() => {}} />
-
-        <PayoutSummary
-          files={sampleFiles}
-          acceptedCount={sampleAccepted.length}
-          rejectedCount={sampleRejected.length}
-          totals={sampleTotals}
+        <StatementUploader
+          onFilesSelected={handleFilesSelected}
+          disabled={isReading}
+          errorMessage={errorMessage}
         />
 
-        <ResultTabs
-          acceptedCount={sampleAccepted.length}
-          rejectedCount={sampleRejected.length}
-          accepted={<AcceptedLinesTable rows={sampleAccepted} />}
-          rejected={<RejectedLinesTable rows={sampleRejected} />}
-        />
+        {viewModel === null ? null : (
+          <>
+            <PayoutSummary
+              files={viewModel.files}
+              acceptedCount={viewModel.acceptedCount}
+              rejectedCount={viewModel.rejectedCount}
+              totals={viewModel.totals}
+            />
+
+            <ResultTabs
+              acceptedCount={viewModel.acceptedCount}
+              rejectedCount={viewModel.rejectedCount}
+              accepted={<AcceptedLinesTable rows={viewModel.acceptedRows} />}
+              rejected={<RejectedLinesTable rows={viewModel.rejectedRows} />}
+            />
+          </>
+        )}
       </main>
     </div>
   );
